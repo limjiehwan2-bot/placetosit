@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현장 부착물 인쇄 (열 번호 · 블록 · 좌석 스티커)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #191f28; }
+  .tools { position: sticky; top: 0; z-index: 2; padding: 12px 20px; background: #f2f4f6; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .tools button { padding: 9px 16px; border: 0; border-radius: 10px; background: #3182f6; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .tools button.sub { background: #fff; color: #4e5968; }
+  .tools span { font-size: 13px; color: #6b7684; }
+  h2 { margin: 24px 20px 4px; }
+  p.d { margin: 0 20px 12px; font-size: 13px; color: #6b7684; }
+  .grid { display: grid; gap: 0; padding: 0 20px 20px; }
+  .rows { grid-template-columns: repeat(2, 1fr); }
+  .rows .c { border: 1px dashed #b0b8c1; height: 92mm; display: flex; flex-direction: column; align-items: center; justify-content: center; page-break-inside: avoid; }
+  .rows .n { font-size: 130pt; font-weight: 900; line-height: 1; }
+  .rows .u { font-size: 28pt; font-weight: 800; margin-top: 4mm; }
+  .rows .b { font-size: 16pt; color: #6b7684; margin-top: 2mm; }
+  .blocks .c { border: 1px dashed #b0b8c1; height: 120mm; display: flex; flex-direction: column; align-items: center; justify-content: center; page-break-inside: avoid; margin-bottom: 6mm; }
+  .blocks .n { font-size: 170pt; font-weight: 900; line-height: 1; color: #3182f6; }
+  .blocks .u { font-size: 32pt; font-weight: 800; }
+  .blocks .b { font-size: 20pt; color: #6b7684; margin-top: 3mm; }
+  .stk { grid-template-columns: repeat(4, 1fr); gap: 2mm; }
+  .stk .c { border: 1px dashed #b0b8c1; height: 20mm; display: flex; align-items: center; justify-content: center; gap: 3mm; page-break-inside: avoid; }
+  .stk .r { font-size: 11pt; color: #4e5968; font-weight: 700; }
+  .stk .s { font-size: 24pt; font-weight: 900; }
+  .pb { page-break-before: always; }
+  body.only-rows .sec-b, body.only-rows .sec-s, body.only-blocks .sec-r, body.only-blocks .sec-s, body.only-stk .sec-r, body.only-stk .sec-b { display: none; }
+  @page { size: A4; margin: 10mm; }
+  @media print { .tools, h2, p.d { display: none; } .grid { padding: 0; } .sec-r + .sec-b, .sec-b + .sec-s { page-break-before: always; } }
+</style>
+</head>
+<body>
+<div class="tools">
+  <button onclick="window.print()">인쇄</button>
+  <button class="sub" onclick="show('')">전체</button>
+  <button class="sub" onclick="show('only-rows')">열 번호</button>
+  <button class="sub" onclick="show('only-blocks')">블록 표지</button>
+  <button class="sub" onclick="show('only-stk')">좌석 스티커</button>
+  <span>점선은 재단선입니다. 인쇄 배율은 브라우저 인쇄 창에서 조절하세요.</span>
+</div>
+
+<div class="sec-r"><h2>① 열 번호 표지</h2><p class="d">각 열의 양 끝(통로 쪽) 첫 의자 등받이나 통로 바닥 입간판에 부착. 열마다 2장씩 쓰면 위·아래 어느 쪽에서 들어와도 보입니다.</p><div class="grid rows" id="rows"></div></div>
+<div class="sec-b"><h2>② 블록 표지</h2><p class="d">블록 사이 통로 위(천장 현수막·입간판)에 크게 게시.</p><div class="grid blocks" id="blocks"></div></div>
+<div class="sec-s"><h2>③ 구간 경계 좌석 스티커</h2><p class="d">통로 바로 옆 의자(1·5·6·16·17·21번)에만 붙이면, 그 사이는 세어서 찾을 수 있습니다. 휠체어석은 제외됩니다.</p><div class="grid stk" id="stk"></div></div>
+
+<script src="js/config.js"></script>
+<script>
+  var C = SEAT_CONFIG, total = C.sections.reduce(function (a, b) { return a + b; }, 0);
+  function blockOf(r) { return C.blocks.filter(function (b) { return r >= b.from && r <= b.to; })[0]; }
+  function reserved(r, s) { return C.reserved.some(function (x) { return x.row === r && s >= x.from && s <= x.to; }); }
+  var rows = '', stk = '';
+  for (var r = 1; r <= C.rows; r++) {
+    var b = blockOf(r);
+    rows += '<div class="c"><div class="n">' + r + '</div><div class="u">열</div><div class="b">' + b.id + '블록</div></div>';
+  }
+  var marks = [], acc = 0;
+  C.sections.forEach(function (n) { marks.push(acc + 1, acc + n); acc += n; });
+  for (var r2 = 1; r2 <= C.rows; r2++) {
+    marks.forEach(function (s) {
+      if (!reserved(r2, s)) stk += '<div class="c"><span class="r">' + r2 + '열</span><span class="s">' + s + '</span></div>';
+    });
+  }
+  document.getElementById('rows').innerHTML = rows;
+  document.getElementById('stk').innerHTML = stk;
+  document.getElementById('blocks').innerHTML = C.blocks.map(function (b) {
+    return '<div class="c"><div class="n">' + b.id + '</div><div class="u">블록 · ' + b.from + '~' + b.to + '열</div><div class="b">' + (b.note || '') + '</div></div>';
+  }).join('');
+  function show(c) { document.body.className = c; }
+</script>
+</body>
+</html>
