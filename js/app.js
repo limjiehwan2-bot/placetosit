@@ -76,10 +76,9 @@
   var recent = $('recent'), recentList = $('recentList');
 
   function itemHTML(a) {
-    var dept = a.dept ? '<small>' + esc(a.dept) + '</small>' : '';
     return '<li><button class="item" type="button" data-row="' + a.row + '" data-seat="' + a.seat + '">' +
       '<span class="avatar">' + esc(a.name.charAt(0)) + '</span>' +
-      '<span class="txt"><div class="name">' + esc(a.name) + dept + '</div><div class="sub">' + esc(summary(a)) + '</div></span>' +
+      '<span class="txt"><div class="name">' + esc(a.name) + '</div><div class="sub">' + esc(summary(a)) + '</div></span>' +
       '<span class="chev">›</span></button></li>';
   }
 
@@ -213,12 +212,11 @@
     var altSide = nearLeft ? '오른쪽에서는 <b>' + i.right + '번째</b>예요' : '왼쪽에서는 <b>' + i.left + '번째</b>예요';
     var range = i.block.from + '~' + i.block.to + '열';
     var blockNote = i.block.note ? ' · ' + i.block.note : '';
-    var dept = a.dept ? ' <small style="font-weight:500;color:#8b95a1;font-size:14px">' + esc(a.dept) + '</small>' : '';
 
     return '' +
       '<div class="nav"><button class="back" type="button" id="back" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#191f28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="hero">' +
-        '<p class="who">' + esc(a.name) + '님의 자리는' + dept + '</p>' +
+        '<p class="who">' + esc(a.name) + '님의 자리는</p>' +
         '<h2>' + i.block.id + '블록 ' + i.row + '열<br><em>' + heroSide + '</em></h2>' +
         '<p class="alt">' + altSide + '</p>' +
       '</section>' +
