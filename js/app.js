@@ -2,8 +2,19 @@
   'use strict';
 
   var C = window.SEAT_CONFIG;
-  var DATA = (window.ATTENDEES || []).slice();
+  var ROWS = C.rowLabels.length;
   var TOTAL = C.sections.reduce(function (a, b) { return a + b; }, 0);
+  // 내부에서는 열을 순번(1=A열)으로 다루고, 화면에는 알파벳(A~W)으로 보여줍니다.
+  function rowNum(v) {
+    if (typeof v === 'number') return v;
+    return C.rowLabels.indexOf(String(v).toUpperCase()) + 1;
+  }
+  function rowLabel(n) { return C.rowLabels.charAt(n - 1); }
+  var DATA = (window.ATTENDEES || []).map(function (a) {
+    return { name: a.name, row: rowNum(a.row), seat: +a.seat };
+  });
+  var RESERVED = C.reserved.map(function (r) { return { row: rowNum(r.row), from: r.from, to: r.to }; });
+  var PILLARS = C.pillars.map(rowNum);
   var STORE_KEY = 'seatfinder.last';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -20,7 +31,7 @@
     return null;
   }
   function isReserved(row, seat) {
-    return C.reserved.some(function (r) { return r.row === row && seat >= r.from && seat <= r.to; });
+    return RESERVED.some(function (r) { return r.row === row && seat >= r.from && seat <= r.to; });
   }
   function blockOf(row) {
     for (var i = 0; i < C.blocks.length; i++) if (row >= C.blocks[i].from && row <= C.blocks[i].to) return C.blocks[i];
@@ -38,13 +49,13 @@
   function info(row, seat) {
     var b = blockOf(row);
     return {
-      row: row, seat: seat, block: b,
+      row: row, label: rowLabel(row), seat: seat, block: b,
       left: seat, right: TOTAL - seat + 1,
-      fromBack: C.rows - row + 1,
+      fromBack: ROWS - row + 1,
       section: sectionOf(seat)
     };
   }
-  function summary(a) { var i = info(a.row, a.seat); return i.block.id + '블록 ' + i.row + '열 · 왼쪽 ' + i.left + '번째'; }
+  function summary(a) { var i = info(a.row, a.seat); return i.label + '열 · 왼쪽 ' + i.left + '번째'; }
 
   /* ---------- 검색 (초성 지원) ---------- */
   var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -129,7 +140,7 @@
   recentList.addEventListener('click', onPick);
 
   /* ---------- 배치도 (무대가 위, 왼쪽이 화면 왼쪽) ---------- */
-  var P = 16, S = 12, GX = 12, GY = 12, ML = 36, MR = 34, MT = 36, MB = 46;
+  var P = 20, S = 15, GX = 14, GY = 14, ML = 40, MR = 38, MT = 38, MB = 50;
   function sx(seat) {
     var off = 0, acc = 0;
     for (var i = 0; i < C.sections.length; i++) { acc += C.sections[i]; if (seat > acc) off += GX; }
@@ -141,36 +152,36 @@
     return MT + (row - 1) * P + off;
   }
   var MAP_W = ML + TOTAL * P + (C.sections.length - 1) * GX + MR;
-  var MAP_H = MT + C.rows * P + (C.blocks.length - 1) * GY + MB;
+  var MAP_H = MT + ROWS * P + (C.blocks.length - 1) * GY + MB;
   var X_END = sx(TOTAL) + S;
 
   function mapSVG(row, seat) {
     var o = [];
-    o.push('<svg viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '" role="img" aria-label="좌석 배치도, 내 자리는 ' + row + '열 ' + seat + '번">');
+    o.push('<svg viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '" role="img" aria-label="좌석 배치도, 내 자리는 ' + rowLabel(row) + '열 ' + seat + '번">');
     // 무대
-    o.push('<rect x="' + ML + '" y="6" width="' + (X_END - ML) + '" height="20" rx="7" fill="#4e5968"/>');
-    o.push('<text x="' + (ML + (X_END - ML) / 2) + '" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">무 대</text>');
+    o.push('<rect x="' + ML + '" y="6" width="' + (X_END - ML) + '" height="22" rx="7" fill="#4e5968"/>');
+    o.push('<text x="' + (ML + (X_END - ML) / 2) + '" y="21.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">무 대</text>');
     // 내 열 강조 띠
     o.push('<rect x="' + (ML - 4) + '" y="' + (ry(row) - 2) + '" width="' + (X_END - ML + 8) + '" height="' + (S + 4) + '" rx="6" fill="#dcebff"/>');
-    // 블록 구분 라벨 + 열 번호
+    // 구역 이름(세로 글씨) + 열 알파벳
     C.blocks.forEach(function (b) {
-      o.push('<rect x="2" y="' + (ry(b.from) - 0.5) + '" width="13" height="13" rx="4" fill="#4e5968"/>');
-      o.push('<text x="8.5" y="' + (ry(b.from) + 9.3) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">' + b.id + '</text>');
+      var mid = (ry(b.from) + ry(b.to) + S) / 2;
+      o.push('<text transform="translate(9 ' + mid + ') rotate(-90)" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6b7684">' + b.short + '</text>');
     });
-    for (var r = 1; r <= C.rows; r++) {
+    for (var r = 1; r <= ROWS; r++) {
       var on = r === row;
-      o.push('<text x="' + (ML - 7) + '" y="' + (ry(r) + S - 2.2) + '" text-anchor="end" font-size="' + (on ? 10 : 8.5) + '" font-weight="' + (on ? 800 : 500) + '" fill="' + (on ? '#3182f6' : '#8b95a1') + '">' + r + '</text>');
+      o.push('<text x="' + (ML - 8) + '" y="' + (ry(r) + S - 3) + '" text-anchor="end" font-size="' + (on ? 11 : 9.5) + '" font-weight="' + (on ? 800 : 600) + '" fill="' + (on ? '#3182f6' : '#8b95a1') + '">' + rowLabel(r) + '</text>');
       for (var s = 1; s <= TOTAL; s++) {
         if (r === row && s === seat) continue;
         o.push('<rect x="' + sx(s) + '" y="' + ry(r) + '" width="' + S + '" height="' + S + '" rx="3" fill="' + (isReserved(r, s) ? '#b0b8c1' : '#e1e5ea') + '"/>');
       }
     }
     // 기둥 (참고)
-    C.pillars.forEach(function (r) {
-      o.push('<rect x="' + (X_END + 4) + '" y="' + (ry(r) + 1) + '" width="9" height="' + (S - 2) + '" rx="2" fill="#6b7684"/>');
+    PILLARS.forEach(function (r) {
+      o.push('<rect x="' + (X_END + 5) + '" y="' + (ry(r) + 1) + '" width="10" height="' + (S - 2) + '" rx="2" fill="#6b7684"/>');
     });
-    // 내 열 오른쪽 번호
-    o.push('<text x="' + (X_END + 17) + '" y="' + (ry(row) + S - 2) + '" font-size="10" font-weight="800" fill="#3182f6">' + row + '</text>');
+    // 내 열 오른쪽에도 알파벳 표시
+    o.push('<text x="' + (X_END + 21) + '" y="' + (ry(row) + S - 3) + '" font-size="11" font-weight="800" fill="#3182f6">' + rowLabel(row) + '</text>');
     // 출입문 등
     var by = MAP_H - 22;
     o.push('<text x="' + ML + '" y="' + by + '" font-size="8.5" font-weight="600" fill="#6b7684">▼ 메인 출입문 · 비상구</text>');
@@ -210,21 +221,20 @@
     var nearLeft = i.left <= i.right;
     var heroSide = nearLeft ? '왼쪽에서 ' + i.left + '번째' : '오른쪽에서 ' + i.right + '번째';
     var altSide = nearLeft ? '오른쪽에서는 <b>' + i.right + '번째</b>예요' : '왼쪽에서는 <b>' + i.left + '번째</b>예요';
-    var range = i.block.from + '~' + i.block.to + '열';
-    var blockNote = i.block.note ? ' · ' + i.block.note : '';
+    var range = rowLabel(i.block.from) + '~' + rowLabel(i.block.to) + '열';
 
     return '' +
       '<div class="nav"><button class="back" type="button" id="back" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#191f28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<section class="hero">' +
         '<p class="who">' + esc(a.name) + '님의 자리는</p>' +
-        '<h2>' + i.block.id + '블록 ' + i.row + '열<br><em>' + heroSide + '</em></h2>' +
+        '<h2>' + i.label + '열<br><em>' + heroSide + '</em></h2>' +
         '<p class="alt">' + altSide + '</p>' +
       '</section>' +
 
       '<section class="card">' +
         '<div class="c-head"><h3>내 좌석 정보</h3></div>' +
-        '<div class="kv"><span>구역</span><b>' + i.block.id + '블록 <i>(' + range + blockNote + ')</i></b></div>' +
-        '<div class="kv"><span>열</span><b>' + i.row + '열 <i>(무대에서 ' + i.row + '번째 줄 · 뒤에서 ' + i.fromBack + '번째)</i></b></div>' +
+        '<div class="kv"><span>구역</span><b>' + i.block.name + ' <i>(' + range + ')</i></b></div>' +
+        '<div class="kv"><span>열</span><b>' + i.label + '열 <i>(무대에서 ' + i.row + '번째 줄 · 뒤에서 ' + i.fromBack + '번째)</i></b></div>' +
         '<div class="kv"><span>왼쪽에서</span><b>' + i.left + '번째</b></div>' +
         '<div class="kv"><span>오른쪽에서</span><b>' + i.right + '번째</b></div>' +
         '<div class="kv"><span>구간</span><b>' + i.section.name + ' <i>(' + i.section.from + '~' + i.section.to + '번)</i></b></div>' +
@@ -232,20 +242,20 @@
 
       '<section class="card">' +
         '<div class="c-head"><h3>찾아가는 방법</h3></div>' +
-        '<div class="step"><span class="num">1</span><p><strong>' + i.block.id + '블록</strong>을 찾아가세요.<br>무대에서 ' + range + '이 있는 구역이에요.</p></div>' +
-        '<div class="step"><span class="num">2</span><p>무대에서 <strong>' + i.row + '번째 줄(' + i.row + '열)</strong>로 이동해요.<br>통로 끝의 열 번호를 확인해 주세요.</p></div>' +
+        '<div class="step"><span class="num">1</span><p><strong>' + i.block.name + '</strong> 구역을 찾아가세요.<br>무대 쪽에서 ' + range + '이 있는 곳이에요.</p></div>' +
+        '<div class="step"><span class="num">2</span><p>무대에서 <strong>' + i.row + '번째 줄(' + i.label + '열)</strong>로 이동해요.<br>통로 끝의 열 표시를 확인해 주세요.</p></div>' +
         '<div class="step"><span class="num">3</span><p>무대를 바라보고 <strong>' + heroSide + '</strong> 의자예요.<br>통로는 빼고 의자만 세어 주세요.</p></div>' +
       '</section>' +
 
       '<section class="card">' +
         '<div class="c-head"><h3>좌석 배치도</h3><button class="pill" type="button" id="zoomBtn">크게 보기</button></div>' +
         '<div class="map-wrap" id="mapWrap">' + mapSVG(i.row, i.seat) + '</div>' +
-        '<div class="legend"><span><i style="background:#3182f6"></i>내 자리</span><span><i style="background:#e1e5ea"></i>일반석</span><span><i style="background:#b0b8c1"></i>휠체어석</span><span><i style="background:#6b7684"></i>기둥</span></div>' +
+        '<div class="legend"><span><i style="background:#3182f6"></i>내 자리</span><span><i style="background:#e1e5ea"></i>일반석</span><span><i style="background:#b0b8c1"></i>장애인석</span><span><i style="background:#6b7684"></i>기둥</span></div>' +
         '<p class="note">화면 위쪽이 무대예요. 왼쪽·오른쪽은 무대를 바라보고 앉았을 때 기준이에요.</p>' +
       '</section>' +
 
       '<section class="card">' +
-        '<div class="c-head"><h3>' + i.row + '열 한눈에 보기</h3></div>' +
+        '<div class="c-head"><h3>' + i.label + '열 한눈에 보기</h3></div>' +
         stripHTML(i.row, i.seat) +
         '<p class="note">좌석 번호는 왼쪽 끝이 1번, 오른쪽 끝이 ' + TOTAL + '번이에요. 통로는 세지 않아요.</p>' +
       '</section>' +
@@ -298,13 +308,13 @@
 
   /* ---------- 라우팅 (뒤로가기 지원) ---------- */
   var navigated = false;
-  function go(row, seat) { navigated = true; location.hash = '#/s/' + row + '-' + seat; }
+  function go(row, seat) { navigated = true; location.hash = '#/s/' + rowLabel(row) + '-' + seat; }
   function back() {
     if (navigated) history.back(); else location.replace('#/');
   }
   function route() {
-    var m = location.hash.match(/^#\/s\/(\d+)-(\d+)$/);
-    if (m) showResult(+m[1], +m[2]); else showHome();
+    var m = location.hash.match(/^#\/s\/([A-Za-z])-(\d+)$/);
+    if (m) showResult(rowNum(m[1]), +m[2]); else showHome();
   }
   window.addEventListener('hashchange', route);
 
@@ -338,7 +348,7 @@
     var k = a.row + '-' + a.seat;
     if (seen[k]) console.warn('중복 좌석:', a.name, k, '/', seen[k]);
     seen[k] = a.name;
-    if (a.row < 1 || a.row > C.rows || a.seat < 1 || a.seat > TOTAL) console.warn('범위 밖 좌석:', a);
+    if (a.row < 1 || a.row > ROWS || a.seat < 1 || a.seat > TOTAL) console.warn('범위 밖 좌석:', a);
     if (isReserved(a.row, a.seat)) console.warn('배정 제외 좌석:', a);
   });
 

@@ -1,5 +1,5 @@
 /* 네트워크 우선 + 오프라인 캐시 폴백. 명단(data.js)을 고치면 접속 시 바로 최신본이 반영됩니다. */
-var CACHE = 'seatfinder-v1';
+var CACHE = 'seatfinder-v2';
 var SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/config.js', 'js/data.js', 'js/app.js',

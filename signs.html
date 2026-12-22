@@ -20,7 +20,7 @@
   .rows .u { font-size: 28pt; font-weight: 800; margin-top: 4mm; }
   .rows .b { font-size: 16pt; color: #6b7684; margin-top: 2mm; }
   .blocks .c { border: 1px dashed #b0b8c1; height: 120mm; display: flex; flex-direction: column; align-items: center; justify-content: center; page-break-inside: avoid; margin-bottom: 6mm; }
-  .blocks .n { font-size: 170pt; font-weight: 900; line-height: 1; color: #3182f6; }
+  .blocks .n { font-size: 96pt; font-weight: 900; line-height: 1; color: #3182f6; }
   .blocks .u { font-size: 32pt; font-weight: 800; }
   .blocks .b { font-size: 20pt; color: #6b7684; margin-top: 3mm; }
   .stk { grid-template-columns: repeat(4, 1fr); gap: 2mm; }
@@ -44,30 +44,29 @@
 </div>
 
 <div class="sec-r"><h2>① 열 번호 표지</h2><p class="d">각 열의 양 끝(통로 쪽) 첫 의자 등받이나 통로 바닥 입간판에 부착. 열마다 2장씩 쓰면 위·아래 어느 쪽에서 들어와도 보입니다.</p><div class="grid rows" id="rows"></div></div>
-<div class="sec-b"><h2>② 블록 표지</h2><p class="d">블록 사이 통로 위(천장 현수막·입간판)에 크게 게시.</p><div class="grid blocks" id="blocks"></div></div>
-<div class="sec-s"><h2>③ 구간 경계 좌석 스티커</h2><p class="d">통로 바로 옆 의자(1·5·6·16·17·21번)에만 붙이면, 그 사이는 세어서 찾을 수 있습니다. 휠체어석은 제외됩니다.</p><div class="grid stk" id="stk"></div></div>
+<div class="sec-b"><h2>② 구역 표지</h2><p class="d">구역 사이 통로 위(천장 현수막·입간판)에 크게 게시.</p><div class="grid blocks" id="blocks"></div></div>
+<div class="sec-s"><h2>③ 구간 경계 좌석 스티커</h2><p class="d">통로 바로 옆 의자(1·5·6·14·15·19번)에만 붙이면, 그 사이는 세어서 찾을 수 있습니다. 장애인석(W열 15~19번)은 제외됩니다.</p><div class="grid stk" id="stk"></div></div>
 
 <script src="js/config.js"></script>
 <script>
-  var C = SEAT_CONFIG, total = C.sections.reduce(function (a, b) { return a + b; }, 0);
+  var C = SEAT_CONFIG, L = C.rowLabels;
   function blockOf(r) { return C.blocks.filter(function (b) { return r >= b.from && r <= b.to; })[0]; }
-  function reserved(r, s) { return C.reserved.some(function (x) { return x.row === r && s >= x.from && s <= x.to; }); }
+  function reserved(label, s) { return C.reserved.some(function (x) { return x.row === label && s >= x.from && s <= x.to; }); }
   var rows = '', stk = '';
-  for (var r = 1; r <= C.rows; r++) {
-    var b = blockOf(r);
-    rows += '<div class="c"><div class="n">' + r + '</div><div class="u">열</div><div class="b">' + b.id + '블록</div></div>';
+  for (var r = 1; r <= L.length; r++) {
+    rows += '<div class="c"><div class="n">' + L.charAt(r - 1) + '</div><div class="u">열</div><div class="b">' + blockOf(r).name + '</div></div>';
   }
   var marks = [], acc = 0;
   C.sections.forEach(function (n) { marks.push(acc + 1, acc + n); acc += n; });
-  for (var r2 = 1; r2 <= C.rows; r2++) {
+  for (var r2 = 1; r2 <= L.length; r2++) {
     marks.forEach(function (s) {
-      if (!reserved(r2, s)) stk += '<div class="c"><span class="r">' + r2 + '열</span><span class="s">' + s + '</span></div>';
+      if (!reserved(L.charAt(r2 - 1), s)) stk += '<div class="c"><span class="r">' + L.charAt(r2 - 1) + '열</span><span class="s">' + s + '</span></div>';
     });
   }
   document.getElementById('rows').innerHTML = rows;
   document.getElementById('stk').innerHTML = stk;
   document.getElementById('blocks').innerHTML = C.blocks.map(function (b) {
-    return '<div class="c"><div class="n">' + b.id + '</div><div class="u">블록 · ' + b.from + '~' + b.to + '열</div><div class="b">' + (b.note || '') + '</div></div>';
+    return '<div class="c"><div class="n">' + b.name + '</div><div class="u">' + L.charAt(b.from - 1) + '~' + L.charAt(b.to - 1) + '열</div><div class="b">' + (b.note || '') + '</div></div>';
   }).join('');
   function show(c) { document.body.className = c; }
 </script>

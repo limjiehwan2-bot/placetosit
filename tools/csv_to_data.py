@@ -9,9 +9,9 @@
     python tools/csv_to_data.py 명단.xlsx          (openpyxl 설치 시)
 
 열 이름(첫 줄): 이름, 열, 번호
-  - 열   : 1~23   (무대에서 가까운 줄이 1열)
-  - 번호 : 1~21   (무대를 바라보고 왼쪽 끝이 1번)
-엑셀에서 'CSV UTF-8'로 저장하면 됩니다. 실제 명단으로 만들면 '테스트 데이터' 배지가 사라집니다.
+  - 열   : A~W   (무대에서 가장 가까운 줄이 A열. 'E열', 숫자 5 도 허용)
+  - 번호 : 1~19  (무대를 바라보고 왼쪽 끝이 1번)
+엑셀에서 'CSV UTF-8'로 저장하면 됩니다. 명단 원본 파일은 배포 폴더(seat-finder) 밖에 보관하세요.
 """
 import csv
 import json
@@ -19,10 +19,9 @@ import os
 import re
 import sys
 
-ROWS = 23
-SEATS = 21
-# js/config.js 의 reserved 와 동일하게 유지
-RESERVED = [(23, 17, 21)]  # (열, 시작번호, 끝번호) - 휠체어석
+ROW_LABELS = "ABCDEFGHIJKLMNOPQRSTUVW"   # js/config.js 의 rowLabels 와 동일하게 유지
+SEATS = 19                                # 5 + 9 + 5
+RESERVED = [("W", 15, 19)]                # (열, 시작번호, 끝번호) - 장애인석
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "js", "data.js")
@@ -30,6 +29,16 @@ ALIASES = {"이름": "name", "성명": "name", "name": "name",
            "열": "row", "row": "row", "번호": "seat", "좌석": "seat", "seat": "seat"}
 # 한글/영문과 공백, 가운뎃점만 허용 (숫자·기호가 있으면 이름이 아닌 정보가 섞인 것으로 간주)
 NAME_RE = re.compile(r"^[가-힣A-Za-z·\s]{2,20}$")
+
+
+def parse_row(v):
+    """'E', 'e열', '5' -> 'E'. 해석 불가면 None"""
+    v = v.strip().upper().replace("열", "")
+    if len(v) == 1 and v in ROW_LABELS:
+        return v
+    if v.isdigit() and 1 <= int(v) <= len(ROW_LABELS):
+        return ROW_LABELS[int(v) - 1]
+    return None
 
 
 def read_rows(path):
@@ -66,21 +75,24 @@ def main(path):
         def cell(k):
             return r[idx[k]] if idx[k] < len(r) else ""
         name = cell("name")
+        row = parse_row(cell("row"))
         try:
-            row, seat = int(float(cell("row"))), int(float(cell("seat")))
+            seat = int(float(cell("seat")))
         except ValueError:
-            errors.append("%d행: 열/번호가 숫자가 아닙니다" % n)
+            seat = None
+        if row is None or seat is None:
+            errors.append("%d행: 열(A~W) 또는 번호가 올바르지 않습니다" % n)
             continue
         if not NAME_RE.match(name):
             errors.append("%d행: 이름 칸에 이름 외의 내용(숫자·기호 등)이 있습니다. 이름만 남겨 주세요" % n)
             continue
-        if not (1 <= row <= ROWS and 1 <= seat <= SEATS):
-            errors.append("%d행: 범위 밖 좌석 %s (%d열 %d번)" % (n, name, row, seat))
+        if not (1 <= seat <= SEATS):
+            errors.append("%d행: 범위 밖 번호 %s (%s열 %d번, 1~%d)" % (n, name, row, seat, SEATS))
         if any(rr == row and a <= seat <= b for rr, a, b in RESERVED):
-            errors.append("%d행: 배정 제외 좌석(휠체어석) %s (%d열 %d번)" % (n, name, row, seat))
+            errors.append("%d행: 배정 제외 좌석(장애인석) %s (%s열 %d번)" % (n, name, row, seat))
         key = (row, seat)
         if key in seen:
-            errors.append("%d행: 좌석 중복 %s / %s (%d열 %d번)" % (n, name, seen[key], row, seat))
+            errors.append("%d행: 좌석 중복 %s / %s (%s열 %d번)" % (n, name, seen[key], row, seat))
         seen[key] = name
         people.append({"name": name, "row": row, "seat": seat})
 
@@ -89,6 +101,14 @@ def main(path):
         for e in errors:
             print("  -", e)
         sys.exit(1)
+
+    # 동명이인은 오류는 아니지만 확인이 필요하므로 알려 줍니다.
+    by_name = {}
+    for p in people:
+        by_name.setdefault(p["name"], []).append("%s열 %d번" % (p["row"], p["seat"]))
+    for nm, seats in by_name.items():
+        if len(seats) > 1:
+            print("주의: 동명이인/중복 입력 가능성 - %s -> %s" % (nm, ", ".join(seats)))
 
     lines = ["/* 자동 생성: tools/csv_to_data.py (%d명) - 이름·열·번호만 포함 */" % len(people),
              "window.DATA_MODE = 'live';",
