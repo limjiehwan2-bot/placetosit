@@ -11,7 +11,8 @@
   }
   function rowLabel(n) { return C.rowLabels.charAt(n - 1); }
   var DATA = (window.ATTENDEES || []).map(function (a) {
-    return { name: a.name, row: rowNum(a.row), seat: +a.seat };
+    // desc(소속)는 동명이인 구분용으로 데이터에 들어 있는 사람에게만 존재합니다.
+    return { name: a.name, row: rowNum(a.row), seat: +a.seat, desc: a.desc || '' };
   });
   var RESERVED = C.reserved.map(function (r) { return { row: rowNum(r.row), from: r.from, to: r.to }; });
   var PILLARS = C.pillars.map(rowNum);
@@ -89,7 +90,9 @@
   function itemHTML(a) {
     return '<li><button class="item" type="button" data-row="' + a.row + '" data-seat="' + a.seat + '">' +
       '<span class="avatar">' + esc(a.name.charAt(0)) + '</span>' +
-      '<span class="txt"><div class="name">' + esc(a.name) + '</div><div class="sub">' + esc(summary(a)) + '</div></span>' +
+      '<span class="txt"><div class="name">' + esc(a.name) + '</div>' +
+        (a.desc ? '<div class="desc">' + esc(a.desc) + '</div>' : '') +
+        '<div class="sub">' + esc(summary(a)) + '</div></span>' +
       '<span class="chev">›</span></button></li>';
   }
 
@@ -232,7 +235,7 @@
       // 1) 좌석 배치도 (맨 위)
       '<section class="card top">' +
         '<div class="map-head">' +
-          '<div><p class="mh-k">내 자리는</p><h2 class="mh-v">' + i.label + '열<em>' + heroSide + '</em></h2></div>' +
+          '<div><p class="mh-k">' + (a.desc ? esc(a.desc) : '내 자리는') + '</p><h2 class="mh-v">' + i.label + '열<em>' + heroSide + '</em></h2></div>' +
           '<button class="pill" type="button" id="zoomBtn">크게 보기</button>' +
         '</div>' +
         '<div class="map-wrap" id="mapWrap">' + mapSVG(i.row, i.seat) + '</div>' +
@@ -243,6 +246,7 @@
       // 2) 좌석 정보
       '<section class="card">' +
         '<div class="c-head"><h3>내 좌석 정보</h3></div>' +
+        (a.desc ? '<div class="kv"><span>소속</span><b>' + esc(a.desc) + '</b></div>' : '') +
         '<div class="kv"><span>구역</span><b>' + i.block.name + ' <i>(' + range + ')</i></b></div>' +
         '<div class="kv"><span>열</span><b>' + i.label + '열 <i>(무대에서 ' + i.row + '번째 줄 · 뒤에서 ' + i.fromBack + '번째)</i></b></div>' +
         '<div class="kv"><span>왼쪽에서</span><b>' + i.left + '번째</b></div>' +

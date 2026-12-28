@@ -77,6 +77,7 @@ h1 { margin: 14px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; 
 .item .txt { flex: 1; min-width: 0; }
 .item .name { font-size: 18px; font-weight: 700; }
 .item .name small { font-size: 14px; font-weight: 500; color: var(--text3); margin-left: 6px; }
+.item .desc { margin-top: 3px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--text2); word-break: keep-all; }
 .item .sub { margin-top: 3px; font-size: 14px; color: var(--text3); }
 .chev { flex: none; color: #b0b8c1; font-size: 22px; line-height: 1; }
 
@@ -96,7 +97,7 @@ h1 { margin: 14px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; 
 .nav-t { margin-left: 2px; font-size: 16px; font-weight: 600; color: var(--text2); }
 .card.top { padding: 20px 16px 18px; margin-top: 2px; }
 .map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 4px 14px; }
-.mh-k { margin: 0; font-size: 13px; font-weight: 600; color: var(--text3); }
+.mh-k { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--text3); word-break: keep-all; }
 .mh-v { margin: 4px 0 0; font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: -0.035em; }
 .mh-v em { display: block; color: var(--blue); font-style: normal; }
 
@@ -111,7 +112,7 @@ h1 { margin: 14px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; 
 .card h3 { margin: 0; font-size: 17px; font-weight: 700; }
 .card .c-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .card .c-sub { margin: 4px 0 14px; font-size: 13px; color: var(--text3); }
-.pill { padding: 7px 12px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text2); }
+.pill { flex: none; white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text2); }
 .pill:active { background: var(--line); }
 
 .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; font-size: 15px; }
