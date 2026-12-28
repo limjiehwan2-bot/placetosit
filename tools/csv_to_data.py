@@ -9,7 +9,7 @@
     python tools/csv_to_data.py 명단.xlsx          (openpyxl 설치 시)
 
 열 이름(첫 줄): 이름, 열, 번호
-  - 열   : A~W   (무대에서 가장 가까운 줄이 A열. 'E열', 숫자 5 도 허용)
+  - 열   : A~T, W (js/config.js 의 rowLabels. 무대에서 가장 가까운 줄이 A열. 'E열', 숫자 5 도 허용)
   - 번호 : 1~19  (무대를 바라보고 왼쪽 끝이 1번)
 엑셀에서 'CSV UTF-8'로 저장하면 됩니다. 명단 원본 파일은 배포 폴더(seat-finder) 밖에 보관하세요.
 """
@@ -19,11 +19,22 @@ import os
 import re
 import sys
 
-ROW_LABELS = "ABCDEFGHIJKLMNOPQRSTUVW"   # js/config.js 의 rowLabels 와 동일하게 유지
-SEATS = 19                                # 5 + 9 + 5
-RESERVED = [("W", 15, 19)]                # (열, 시작번호, 끝번호) - 장애인석
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _row_labels():
+    """열 표기는 js/config.js 의 rowLabels 를 그대로 읽어 씁니다(한 곳만 고치면 되도록)."""
+    with open(os.path.join(ROOT, "js", "config.js"), encoding="utf-8") as f:
+        m = re.search(r"rowLabels:\s*'([A-Za-z]+)'", f.read())
+    if not m:
+        sys.exit("js/config.js 에서 rowLabels 를 찾지 못했습니다.")
+    return m.group(1)
+
+
+ROW_LABELS = _row_labels()                # 현재: A~T, W (총 21열)
+SEATS = 19                                # 5 + 9 + 5
+RESERVED = [("W", 15, 19)]                # (열, 시작번호, 끝번호) - 장애인석. js/config.js 의 reserved 와 동일하게 유지
+
 OUT = os.path.join(ROOT, "js", "data.js")
 ALIASES = {"이름": "name", "성명": "name", "name": "name",
            "열": "row", "row": "row", "번호": "seat", "좌석": "seat", "seat": "seat"}
@@ -81,7 +92,7 @@ def main(path):
         except ValueError:
             seat = None
         if row is None or seat is None:
-            errors.append("%d행: 열(A~W) 또는 번호가 올바르지 않습니다" % n)
+            errors.append("%d행: 열(%s) 또는 번호가 올바르지 않습니다" % (n, ROW_LABELS))
             continue
         if not NAME_RE.match(name):
             errors.append("%d행: 이름 칸에 이름 외의 내용(숫자·기호 등)이 있습니다. 이름만 남겨 주세요" % n)

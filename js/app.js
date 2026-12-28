@@ -221,16 +221,26 @@
     var nearLeft = i.left <= i.right;
     var heroSide = nearLeft ? '왼쪽에서 ' + i.left + '번째' : '오른쪽에서 ' + i.right + '번째';
     var altSide = nearLeft ? '오른쪽에서는 <b>' + i.right + '번째</b>예요' : '왼쪽에서는 <b>' + i.left + '번째</b>예요';
-    var range = rowLabel(i.block.from) + '~' + rowLabel(i.block.to) + '열';
+    var range = i.block.from === i.block.to
+      ? rowLabel(i.block.from) + '열'
+      : rowLabel(i.block.from) + '~' + rowLabel(i.block.to) + '열';
 
     return '' +
-      '<div class="nav"><button class="back" type="button" id="back" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#191f28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
-      '<section class="hero">' +
-        '<p class="who">' + esc(a.name) + '님의 자리는</p>' +
-        '<h2>' + i.label + '열<br><em>' + heroSide + '</em></h2>' +
-        '<p class="alt">' + altSide + '</p>' +
+      '<div class="nav"><button class="back" type="button" id="back" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#191f28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        '<span class="nav-t">' + esc(a.name) + '님의 자리</span></div>' +
+
+      // 1) 좌석 배치도 (맨 위)
+      '<section class="card top">' +
+        '<div class="map-head">' +
+          '<div><p class="mh-k">내 자리는</p><h2 class="mh-v">' + i.label + '열<em>' + heroSide + '</em></h2></div>' +
+          '<button class="pill" type="button" id="zoomBtn">크게 보기</button>' +
+        '</div>' +
+        '<div class="map-wrap" id="mapWrap">' + mapSVG(i.row, i.seat) + '</div>' +
+        '<div class="legend"><span><i style="background:#3182f6"></i>내 자리</span><span><i style="background:#e1e5ea"></i>일반석</span><span><i style="background:#b0b8c1"></i>장애인석</span><span><i style="background:#6b7684"></i>기둥</span></div>' +
+        '<p class="note">화면 위쪽이 무대예요. 왼쪽·오른쪽은 무대를 바라보고 앉았을 때 기준이에요.</p>' +
       '</section>' +
 
+      // 2) 좌석 정보
       '<section class="card">' +
         '<div class="c-head"><h3>내 좌석 정보</h3></div>' +
         '<div class="kv"><span>구역</span><b>' + i.block.name + ' <i>(' + range + ')</i></b></div>' +
@@ -240,24 +250,19 @@
         '<div class="kv"><span>구간</span><b>' + i.section.name + ' <i>(' + i.section.from + '~' + i.section.to + '번)</i></b></div>' +
       '</section>' +
 
+      // 3) 열 한눈에 보기
+      '<section class="card">' +
+        '<div class="c-head"><h3>' + i.label + '열 한눈에 보기</h3></div>' +
+        stripHTML(i.row, i.seat) +
+        '<p class="note">' + altSide.replace(/<[^>]+>/g, '') + '. 좌석 번호는 왼쪽 끝이 1번, 오른쪽 끝이 ' + TOTAL + '번이고 통로는 세지 않아요.</p>' +
+      '</section>' +
+
+      // 4) 찾아가는 방법
       '<section class="card">' +
         '<div class="c-head"><h3>찾아가는 방법</h3></div>' +
         '<div class="step"><span class="num">1</span><p><strong>' + i.block.name + '</strong> 구역을 찾아가세요.<br>무대 쪽에서 ' + range + '이 있는 곳이에요.</p></div>' +
         '<div class="step"><span class="num">2</span><p>무대에서 <strong>' + i.row + '번째 줄(' + i.label + '열)</strong>로 이동해요.<br>통로 끝의 열 표시를 확인해 주세요.</p></div>' +
         '<div class="step"><span class="num">3</span><p>무대를 바라보고 <strong>' + heroSide + '</strong> 의자예요.<br>통로는 빼고 의자만 세어 주세요.</p></div>' +
-      '</section>' +
-
-      '<section class="card">' +
-        '<div class="c-head"><h3>좌석 배치도</h3><button class="pill" type="button" id="zoomBtn">크게 보기</button></div>' +
-        '<div class="map-wrap" id="mapWrap">' + mapSVG(i.row, i.seat) + '</div>' +
-        '<div class="legend"><span><i style="background:#3182f6"></i>내 자리</span><span><i style="background:#e1e5ea"></i>일반석</span><span><i style="background:#b0b8c1"></i>장애인석</span><span><i style="background:#6b7684"></i>기둥</span></div>' +
-        '<p class="note">화면 위쪽이 무대예요. 왼쪽·오른쪽은 무대를 바라보고 앉았을 때 기준이에요.</p>' +
-      '</section>' +
-
-      '<section class="card">' +
-        '<div class="c-head"><h3>' + i.label + '열 한눈에 보기</h3></div>' +
-        stripHTML(i.row, i.seat) +
-        '<p class="note">좌석 번호는 왼쪽 끝이 1번, 오른쪽 끝이 ' + TOTAL + '번이에요. 통로는 세지 않아요.</p>' +
       '</section>' +
 
       '<div class="result-pad"></div>' +

@@ -66,7 +66,7 @@
   document.getElementById('rows').innerHTML = rows;
   document.getElementById('stk').innerHTML = stk;
   document.getElementById('blocks').innerHTML = C.blocks.map(function (b) {
-    return '<div class="c"><div class="n">' + b.name + '</div><div class="u">' + L.charAt(b.from - 1) + '~' + L.charAt(b.to - 1) + '열</div><div class="b">' + (b.note || '') + '</div></div>';
+    return '<div class="c"><div class="n">' + b.name + '</div><div class="u">' + (b.from === b.to ? L.charAt(b.from - 1) : L.charAt(b.from - 1) + '~' + L.charAt(b.to - 1)) + '열</div><div class="b">' + (b.note || '') + '</div></div>';
   }).join('');
   function show(c) { document.body.className = c; }
 </script>

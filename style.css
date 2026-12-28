@@ -92,6 +92,13 @@ h1 { margin: 10px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; 
 .back { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; }
 .back:active { background: rgba(0,0,0,.06); }
 
+.nav-t { margin-left: 2px; font-size: 16px; font-weight: 600; color: var(--text2); }
+.card.top { padding: 20px 16px 18px; margin-top: 2px; }
+.map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 4px 14px; }
+.mh-k { margin: 0; font-size: 13px; font-weight: 600; color: var(--text3); }
+.mh-v { margin: 4px 0 0; font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: -0.035em; }
+.mh-v em { display: block; color: var(--blue); font-style: normal; }
+
 .hero { padding: 6px 4px 26px; animation: rise .35s ease both; }
 .who { margin: 0; font-size: 16px; font-weight: 500; color: var(--text2); }
 .hero h2 { margin: 8px 0 0; font-size: 34px; line-height: 1.3; font-weight: 800; letter-spacing: -0.035em; }
