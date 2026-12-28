@@ -16,11 +16,11 @@ window.SEAT_CONFIG = {
   rowLabels: 'ABCDEFGHIJKLMNOPQRSTW',
   sections: [5, 9, 5],
   sectionNames: ['왼쪽 구간', '가운데 구간', '오른쪽 구간'],
-  // 구역: from/to 는 열 순번(1=A열). 통로로 구분되는 3개 구역
+  // 구역: from/to 는 열 순번(1=A열). 가로 통로로 구분되는 2개 구역
+  // (A열은 현장에서 B열과 붙어 있으므로 별도 구역으로 구분하지 않음)
   blocks: [
-    { name: '이동식 1열', short: '이동식', from: 1, to: 1, note: '이동식 좌석' },
-    { name: '고정석 9열', short: '고정 9열', from: 2, to: 10, note: '' },
-    { name: '고정석 11열', short: '고정 11열', from: 11, to: 21, note: '' }
+    { name: '앞쪽', short: '앞쪽 10열', from: 1, to: 10, note: '' },
+    { name: '뒤쪽', short: '뒤쪽 11열', from: 11, to: 21, note: '' }
   ],
   // 배정에서 제외되는 좌석 (장애인석)
   reserved: [{ row: 'W', from: 15, to: 19, label: '장애인석' }],
