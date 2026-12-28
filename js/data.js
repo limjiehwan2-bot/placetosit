@@ -1,4 +1,4 @@
-/* 자동 생성: tools/csv_to_data.py (390명) - 이름·열·번호 (동명이인 10명만 소속 포함) */
+/* 자동 생성: tools/csv_to_data.py (391명) - 이름·열·번호 (동명이인 10명만 소속 포함) */
 window.DATA_MODE = 'live';
 window.ATTENDEES = [
   {"name": "김진석", "row": "A", "seat": 1},
@@ -208,7 +208,7 @@ window.ATTENDEES = [
   {"name": "김상곤", "row": "K", "seat": 18},
   {"name": "김상훈", "row": "K", "seat": 19},
   {"name": "강민석", "row": "L", "seat": 1},
-  {"name": "김효석", "row": "L", "seat": 2},
+  {"name": "최창혁", "row": "L", "seat": 2},
   {"name": "이병창", "row": "L", "seat": 3},
   {"name": "정헌재", "row": "L", "seat": 4},
   {"name": "서보환", "row": "L", "seat": 5},
@@ -347,9 +347,9 @@ window.ATTENDEES = [
   {"name": "윤은식", "row": "S", "seat": 5},
   {"name": "김승모", "row": "S", "seat": 6},
   {"name": "박상원", "row": "S", "seat": 7},
-  {"name": "박정우", "row": "S", "seat": 8},
-  {"name": "김형철", "row": "S", "seat": 9},
-  {"name": "임대현", "row": "S", "seat": 10},
+  {"name": "오상진", "row": "S", "seat": 8},
+  {"name": "차봉율", "row": "S", "seat": 9},
+  {"name": "박민규", "row": "S", "seat": 10},
   {"name": "채흥묵", "row": "S", "seat": 11},
   {"name": "김재홍", "row": "S", "seat": 12},
   {"name": "오준환", "row": "S", "seat": 13},
@@ -378,7 +378,8 @@ window.ATTENDEES = [
   {"name": "김은수", "row": "T", "seat": 17},
   {"name": "송충선", "row": "T", "seat": 18},
   {"name": "김경동", "row": "T", "seat": 19},
-  {"name": "박민규", "row": "U", "seat": 2},
+  {"name": "박정우", "row": "U", "seat": 1},
+  {"name": "임대현", "row": "U", "seat": 2},
   {"name": "김재경", "row": "U", "seat": 3},
   {"name": "이선영", "row": "U", "seat": 4},
   {"name": "김강민", "row": "U", "seat": 5},
