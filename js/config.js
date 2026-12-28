@@ -2,7 +2,6 @@
  * 대강당 좌석 구조 설정 ('27 BEST 현장리더_안전품질 전략회의 / 무재해 원년 선포식 좌석배치도 기준)
  *
  * - 열(row): 무대에서 가장 가까운 줄이 A열, 가장 먼 줄이 마지막 열 (총 21열)
- *   ※ 배치도의 열 표기가 A~T 다음에 W 로 되어 있어 그대로 따랐습니다. (U, V 없음)
  * - 번호(seat): 무대를 바라보고 서서 '왼쪽 끝'이 1번, '오른쪽 끝'이 19번 (통로는 세지 않음)
  * - 한 열은 통로로 나뉜 3개 구간(왼쪽 5석 / 가운데 9석 / 오른쪽 5석) = 19석
  */
@@ -14,7 +13,7 @@ window.SEAT_CONFIG = {
     place: '계동사옥 대강당 (지하 2층)',
     help: '현장 안내데스크'
   },
-  rowLabels: 'ABCDEFGHIJKLMNOPQRSTW',
+  rowLabels: 'ABCDEFGHIJKLMNOPQRSTU',
   sections: [5, 9, 5],
   sectionNames: ['왼쪽 구간', '가운데 구간', '오른쪽 구간'],
   // 구역: from/to 는 열 순번(1=A열). 가로 통로로 구분되는 2개 구역
@@ -24,7 +23,7 @@ window.SEAT_CONFIG = {
     { name: '뒤쪽', short: '뒤쪽 11열', from: 11, to: 21, note: '' }
   ],
   // 배정에서 제외되는 좌석 (장애인석)
-  reserved: [{ row: 'W', from: 15, to: 19, label: '장애인석' }],
+  reserved: [{ row: 'U', from: 15, to: 19, label: '장애인석' }],
   // 기둥 위치(열) - 배치도에 참고용으로만 표시 (이전 도면 기준 추정값)
-  pillars: ['G', 'M', 'W']
+  pillars: ['G', 'M', 'U']
 };

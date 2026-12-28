@@ -4,7 +4,7 @@
   var C = window.SEAT_CONFIG;
   var ROWS = C.rowLabels.length;
   var TOTAL = C.sections.reduce(function (a, b) { return a + b; }, 0);
-  // 내부에서는 열을 순번(1=A열)으로 다루고, 화면에는 알파벳(A~W)으로 보여줍니다.
+  // 내부에서는 열을 순번(1=A열)으로 다루고, 화면에는 알파벳(A~U)으로 보여줍니다.
   function rowNum(v) {
     if (typeof v === 'number') return v;
     return C.rowLabels.indexOf(String(v).toUpperCase()) + 1;
