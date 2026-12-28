@@ -325,8 +325,8 @@
 
   /* ---------- 초기화 ---------- */
   $('eventMeta').textContent = C.event.date + ' · ' + C.event.place;
-  $('eventTitle').innerHTML = esc(C.event.title) + '<br>내 자리를 찾아드려요';
-  document.title = C.event.title + ' 좌석 안내';
+  $('eventName').innerHTML = (C.event.titleLines || [C.event.title]).map(esc).join('<br>');
+  document.title = '좌석 안내 · ' + C.event.title;
   document.querySelector('.help-name').textContent = C.event.help;
   if (window.DATA_MODE === 'test') $('testBadge').hidden = false;
 

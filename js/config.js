@@ -8,7 +8,8 @@
  */
 window.SEAT_CONFIG = {
   event: {
-    title: '안전 결의대회',
+    title: '2027 BEST 현장리더 안전품질 전략회의 무재해 원년 선포식',
+    titleLines: ['2027 BEST 현장리더 안전품질 전략회의', '무재해 원년 선포식'],   // 홈 화면 줄바꿈용
     date: '12월 30일',
     place: '계동사옥 대강당 (지하 2층)',
     help: '현장 안내데스크'

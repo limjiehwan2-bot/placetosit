@@ -28,18 +28,21 @@ print("[CREATED_FILE] " + svg)
 
 img = qr.svg_data_uri(scale=10, border=0, dark="#191f28", light="#ffffff")
 html = """<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>좌석 안내 QR 포스터</title>
+<html lang="ko"><head><meta charset="utf-8"><title>2027 BEST 현장리더 안전품질 전략회의 무재해 원년 선포식 - 좌석 안내 QR</title>
 <style>
 @page { size: A4; margin: 0 }
 * { box-sizing: border-box }
 html, body { margin: 0 }
 body { width: 210mm; height: 297mm; font-family: 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif; color: #191f28; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 16mm 18mm 12mm; }
-.eyebrow { font-size: 16pt; color: #8b95a1; font-weight: 600; margin: 0 }
-h1 { font-size: 42pt; line-height: 1.25; letter-spacing: -0.03em; margin: 6mm 0 0; text-align: center; font-weight: 900 }
+.ev { text-align: center }
+.ev .d { margin: 0; font-size: 14pt; color: #8b95a1; font-weight: 600 }
+.ev .n1 { margin: 4mm 0 0; font-size: 21pt; color: #191f28; font-weight: 800; letter-spacing: -0.02em }
+.ev .n2 { margin: 1mm 0 0; font-size: 34pt; color: #3182f6; font-weight: 900; letter-spacing: -0.03em }
+h1 { font-size: 34pt; line-height: 1.25; letter-spacing: -0.03em; margin: 9mm 0 0; text-align: center; font-weight: 900 }
 h1 em { color: #3182f6; font-style: normal }
-.qr { margin-top: 8mm; padding: 8mm; border-radius: 10mm; background: #f2f4f6 }
-.qr .in { background: #fff; padding: 7mm; border-radius: 6mm }
-.qr img { width: 88mm; height: 88mm; display: block }
+.qr { margin-top: 7mm; padding: 8mm; border-radius: 10mm; background: #f2f4f6 }
+.qr .in { background: #fff; padding: 6mm; border-radius: 6mm }
+.qr img { width: 80mm; height: 80mm; display: block }
 .scan { margin-top: 8mm; font-size: 20pt; font-weight: 800; color: #3182f6 }
 .steps { margin-top: 8mm; width: 100%; display: flex; gap: 6mm }
 .s { flex: 1; background: #f2f4f6; border-radius: 6mm; padding: 6mm 5mm; text-align: center }
@@ -49,8 +52,12 @@ h1 em { color: #3182f6; font-style: normal }
 .url { margin-top: auto; padding-top: 6mm; font-size: 12pt; color: #6b7684; text-align: center; line-height: 1.6 }
 .url b { color: #191f28; font-size: 13pt }
 </style></head><body>
-<p class="eyebrow">12월 30일 · 안전 결의대회</p>
-<h1>내 자리를<br><em>QR로 바로 확인</em>하세요</h1>
+<div class="ev">
+  <p class="d">12월 30일 · 계동사옥 대강당 (지하 2층)</p>
+  <p class="n1">2027 BEST 현장리더 안전품질 전략회의</p>
+  <p class="n2">무재해 원년 선포식</p>
+</div>
+<h1>내 자리를 <em>QR로 바로 확인</em>하세요</h1>
 <div class="qr"><div class="in"><img src="__IMG__" alt="좌석 안내 QR 코드"></div></div>
 <div class="scan">휴대폰 카메라로 찍어 보세요</div>
 <div class="steps">

@@ -38,7 +38,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---------- 홈 ---------- */
 .top { padding-top: calc(56px + var(--sat)); }
 .eyebrow { margin: 0; font-size: 14px; font-weight: 500; color: var(--text3); }
-h1 { margin: 10px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; letter-spacing: -0.03em; }
+.evname { margin: 8px 0 0; font-size: 17px; line-height: 1.45; font-weight: 700; color: var(--blue); word-break: keep-all; }
+h1 { margin: 14px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; letter-spacing: -0.03em; }
 
 .search { position: relative; }
 .search input {
