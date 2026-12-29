@@ -363,7 +363,7 @@ window.ATTENDEES = [
   {"name": "박대묵", "row": "T", "seat": 2},
   {"name": "김주성", "row": "T", "seat": 3},
   {"name": "강석찬", "row": "T", "seat": 4},
-  {"name": "정하석", "row": "T", "seat": 5},
+  {"name": "김형철", "row": "T", "seat": 5},
   {"name": "신종환", "row": "T", "seat": 6},
   {"name": "한윤호", "row": "T", "seat": 7},
   {"name": "심주열", "row": "T", "seat": 8},
