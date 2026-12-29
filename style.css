@@ -145,6 +145,7 @@ h1 { margin: 14px 0 30px; font-size: 30px; line-height: 1.35; font-weight: 800; 
   font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .st.rsv { background: #d1d6db; color: #fff; }
+.st.cls { background: #fff; border: 1px dashed #c5cbd2; color: #c5cbd2; }
 .st.me { background: var(--blue); color: #fff; font-weight: 800; box-shadow: 0 4px 12px rgba(49,130,246,.45); transform: translateY(-2px); }
 .note { margin: 14px 0 0; font-size: 12px; line-height: 1.55; color: var(--text3); }
 

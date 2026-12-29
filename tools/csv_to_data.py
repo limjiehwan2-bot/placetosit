@@ -35,6 +35,7 @@ def _row_labels():
 
 ROW_LABELS = _row_labels()                # 현재: A~U (총 21열)
 SEATS = 19                                # 5 + 9 + 5
+CLOSED = [("U", 8, 14)]                   # 카메라 촬영 간섭 공석. js/config.js 의 closed 와 동일하게 유지
 RESERVED = [("U", 15, 19)]                # (열, 시작번호, 끝번호) - 장애인석. js/config.js 의 reserved 와 동일하게 유지
 
 OUT = os.path.join(ROOT, "js", "data.js")
@@ -107,6 +108,8 @@ def main(path):
             errors.append("%d행: 범위 밖 번호 %s (%s열 %d번, 1~%d)" % (n, name, row, seat, SEATS))
         if any(rr == row and a <= seat <= b for rr, a, b in RESERVED):
             errors.append("%d행: 배정 제외 좌석(장애인석) %s (%s열 %d번)" % (n, name, row, seat))
+        if any(rr == row and a <= seat <= b for rr, a, b in CLOSED):
+            errors.append("%d행: 공석(카메라 촬영 간섭) 자리에는 배정할 수 없습니다 %s (%s열 %d번)" % (n, name, row, seat))
         key = (row, seat)
         if key in seen:
             errors.append("%d행: 좌석 중복 %s / %s (%s열 %d번)" % (n, name, seen[key], row, seat))

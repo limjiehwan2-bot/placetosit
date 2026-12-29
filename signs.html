@@ -45,13 +45,13 @@
 
 <div class="sec-r"><h2>① 열 번호 표지</h2><p class="d">각 열의 양 끝(통로 쪽) 첫 의자 등받이나 통로 바닥 입간판에 부착. 열마다 2장씩 쓰면 위·아래 어느 쪽에서 들어와도 보입니다.</p><div class="grid rows" id="rows"></div></div>
 <div class="sec-b"><h2>② 구역 표지</h2><p class="d">구역 사이 통로 위(천장 현수막·입간판)에 크게 게시.</p><div class="grid blocks" id="blocks"></div></div>
-<div class="sec-s"><h2>③ 구간 경계 좌석 스티커</h2><p class="d">통로 바로 옆 의자(1·5·6·14·15·19번)에만 붙이면, 그 사이는 세어서 찾을 수 있습니다. 장애인석(U열 15~19번)은 제외됩니다.</p><div class="grid stk" id="stk"></div></div>
+<div class="sec-s"><h2>③ 구간 경계 좌석 스티커</h2><p class="d">통로 바로 옆 의자(1·5·6·14·15·19번)에만 붙이면, 그 사이는 세어서 찾을 수 있습니다. 장애인석(U열 15~19번)과 공석(U열 8~14번)은 제외됩니다.</p><div class="grid stk" id="stk"></div></div>
 
 <script src="js/config.js"></script>
 <script>
   var C = SEAT_CONFIG, L = C.rowLabels;
   function blockOf(r) { return C.blocks.filter(function (b) { return r >= b.from && r <= b.to; })[0]; }
-  function reserved(label, s) { return C.reserved.some(function (x) { return x.row === label && s >= x.from && s <= x.to; }); }
+  function reserved(label, s) { return C.reserved.concat(C.closed || []).some(function (x) { return x.row === label && s >= x.from && s <= x.to; }); }
   var rows = '', stk = '';
   for (var r = 1; r <= L.length; r++) {
     rows += '<div class="c"><div class="n">' + L.charAt(r - 1) + '</div><div class="u">열</div><div class="b">' + blockOf(r).name + '</div></div>';

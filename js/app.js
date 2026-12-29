@@ -15,6 +15,7 @@
     return { name: a.name, row: rowNum(a.row), seat: +a.seat, desc: a.desc || '' };
   });
   var RESERVED = C.reserved.map(function (r) { return { row: rowNum(r.row), from: r.from, to: r.to }; });
+  var CLOSED = (C.closed || []).map(function (r) { return { row: rowNum(r.row), from: r.from, to: r.to }; });
   var PILLARS = C.pillars.map(rowNum);
   var STORE_KEY = 'seatfinder.last';
 
@@ -33,6 +34,9 @@
   }
   function isReserved(row, seat) {
     return RESERVED.some(function (r) { return r.row === row && seat >= r.from && seat <= r.to; });
+  }
+  function isClosed(row, seat) {
+    return CLOSED.some(function (r) { return r.row === row && seat >= r.from && seat <= r.to; });
   }
   function blockOf(row) {
     for (var i = 0; i < C.blocks.length; i++) if (row >= C.blocks[i].from && row <= C.blocks[i].to) return C.blocks[i];
@@ -176,7 +180,7 @@
       o.push('<text x="' + (ML - 8) + '" y="' + (ry(r) + S - 3) + '" text-anchor="end" font-size="' + (on ? 11 : 9.5) + '" font-weight="' + (on ? 800 : 600) + '" fill="' + (on ? '#3182f6' : '#8b95a1') + '">' + rowLabel(r) + '</text>');
       for (var s = 1; s <= TOTAL; s++) {
         if (r === row && s === seat) continue;
-        o.push('<rect x="' + sx(s) + '" y="' + ry(r) + '" width="' + S + '" height="' + S + '" rx="3" fill="' + (isReserved(r, s) ? '#b0b8c1' : '#e1e5ea') + '"/>');
+        o.push('<rect x="' + sx(s) + '" y="' + ry(r) + '" width="' + S + '" height="' + S + '" rx="3" fill="' + (isReserved(r, s) ? '#b0b8c1' : isClosed(r, s) ? '#f8f9fa" stroke="#c5cbd2" stroke-width="1" stroke-dasharray="2 1.5' : '#e1e5ea') + '"/>');
       }
     }
     // 기둥 (참고)
@@ -208,7 +212,7 @@
       out.push('<div><div class="grp-t"><span>' + C.sectionNames[i] + '</span><span>' + start + '~' + end + '번</span></div>');
       out.push('<div class="grp ' + cls[i] + '">');
       for (var s = start; s <= end; s++) {
-        var c = s === seat ? ' me' : isReserved(row, s) ? ' rsv' : '';
+        var c = s === seat ? ' me' : isReserved(row, s) ? ' rsv' : isClosed(row, s) ? ' cls' : '';
         out.push('<span class="st' + c + '">' + s + '</span>');
       }
       out.push('</div></div>');
@@ -239,7 +243,7 @@
           '<button class="pill" type="button" id="zoomBtn">크게 보기</button>' +
         '</div>' +
         '<div class="map-wrap" id="mapWrap">' + mapSVG(i.row, i.seat) + '</div>' +
-        '<div class="legend"><span><i style="background:#3182f6"></i>내 자리</span><span><i style="background:#e1e5ea"></i>일반석</span><span><i style="background:#b0b8c1"></i>장애인석</span><span><i style="background:#6b7684"></i>기둥</span></div>' +
+        '<div class="legend"><span><i style="background:#3182f6"></i>내 자리</span><span><i style="background:#e1e5ea"></i>일반석</span><span><i style="background:#b0b8c1"></i>장애인석</span><span><i style="background:#f8f9fa;border:1px dashed #b0b8c1"></i>공석</span><span><i style="background:#6b7684"></i>기둥</span></div>' +
         '<p class="note">화면 위쪽이 무대예요. 왼쪽·오른쪽은 무대를 바라보고 앉았을 때 기준이에요.</p>' +
       '</section>' +
 

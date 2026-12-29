@@ -24,6 +24,8 @@ window.SEAT_CONFIG = {
   ],
   // 배정에서 제외되는 좌석 (장애인석)
   reserved: [{ row: 'U', from: 15, to: 19, label: '장애인석' }],
+  // 카메라 촬영 간섭으로 사용하지 않는 공석
+  closed: [{ row: 'U', from: 8, to: 14, label: '공석' }],
   // 기둥 위치(열) - 배치도에 참고용으로만 표시 (이전 도면 기준 추정값)
   pillars: ['G', 'M', 'U']
 };
